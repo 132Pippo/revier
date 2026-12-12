@@ -5,7 +5,7 @@ import { storm, summary, dayWarning } from './gewitter.js';
 import { compass, stationTrend } from './station.js';
 
 const MPM = 1852 / 60;                                            // kn -> m/min
-const DWD = ['duemmer', 'steinhude', 'zwischenahn', 'sorpesee', 'haltern', 'warnemuende'];   // hier gibt es amtliche Warnungen
+const DWD = ['duemmer', 'steinhude', 'zwischenahn', 'sorpesee', 'haltern', 'schwerin_innen', 'warnemuende'];   // hier gibt es amtliche Warnungen
 const CURRENT = ['palamos', 'raa', 'aarhus', 'warnemuende'];        // hier gibt es eine Stroemungsprognose
 const WEAK = 3;                                                   // m/min, darunter zaehlt die Stromrichtung nicht
 

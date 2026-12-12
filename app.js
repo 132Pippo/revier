@@ -27,6 +27,9 @@ const LAND_LAKE = [[0, '#c5d29a'], [10, '#b1c183'], [50, '#a2a877'], [150, '#8f8
 const LAKE_COLOR = '#5f9fc7';
 // Flache Seen mit vermessener Tiefe (scripts/17_tiefen.py): alles zwischen 0 und 3 m
 const DEPTH_LAKE = [[0, '#eef8e4'], [0.5, '#c6ecdc'], [1, '#8fd6d8'], [1.5, '#55b3d2'], [2, '#3286bd'], [2.5, '#205d9b'], [3.5, '#112f63']];
+// Tiefe Seen (Schwerin: bis 44 m)
+const DEPTH_DEEP = [[0, '#eef8e4'], [1, '#c6ecdc'], [3, '#8fd6d8'], [6, '#55b3d2'], [10, '#3286bd'], [20, '#205d9b'], [45, '#112f63']];
+const lakeScale = (meta) => (meta.zmin < -8 ? DEPTH_DEEP : DEPTH_LAKE);
 // Gebirge: gruene Taeler, braune Haenge, grauer Fels, oben hell
 const LAND_ALP = [[0, '#b9c78f'], [150, '#94a870'], [600, '#8a8a62'], [1100, '#93856a'], [1600, '#a8a29a'], [2200, '#e6e4e0']];
 
@@ -186,7 +189,7 @@ async function main() {
   geo.setAttribute('coarse', new THREE.BufferAttribute(coarse, 1));
 
   const band = 0;   // frueher ein Rand, der in den Dunst uebergeht; abgeschafft, Baeume und Haeuser laufen bis zum Rand
-  const uniforms = { uContours: { value: meta.hasDepth ? 1 : 0 }, uDepthOff: { value: meta.depthOffset ?? 0 }, uStep: { value: meta.depthOffset ? 0.25 : 5 }, uQuality: { value: 0 }, uTime: { value: 0 },
+  const uniforms = { uContours: { value: meta.hasDepth ? 1 : 0 }, uDepthOff: { value: meta.depthOffset ?? 0 }, uStep: { value: meta.depthOffset && meta.zmin >= -8 ? 0.25 : 5 }, uQuality: { value: 0 }, uTime: { value: 0 },
     uSat: { value: null }, uSatMix: { value: 0 }, uWaterFlat: { value: 0 }, uHalf: { value: new THREE.Vector2(sizeX / 2, sizeY / 2) }, uBand: { value: band }, uSky: { value: new THREE.Color('#dfe9f1') } };
   const open = new Float32Array(W * H);
   geo.setAttribute('open', new THREE.BufferAttribute(open, 1));
@@ -302,7 +305,7 @@ async function main() {
     for (let i = 0; i < W * H; i++) {
       const h = z[i], veg = withCanopy ? (smooth ? soft[i] : canopy[i]) : 0;
       pos.setZ(i, h + veg);
-      if (h < 0) { if (meta.depthOffset && Math.abs(h + 1) > 0.004) rampInto(c, DEPTH_LAKE, -h - meta.depthOffset); else if (meta.hasDepth && !meta.depthOffset) rampInto(c, DEPTH, -h); else c.copy(lakeColor); } else rampInto(c, landStops, h);
+      if (h < 0) { if (meta.depthOffset && Math.abs(h + 1) > 0.004) rampInto(c, lakeScale(meta), -h - meta.depthOffset); else if (meta.hasDepth && !meta.depthOffset) rampInto(c, DEPTH, -h); else c.copy(lakeColor); } else rampInto(c, landStops, h);
       let isOpen = 0;
       if (h >= 0) {
         if (veg > 1.5) {   // Wald und Gebuesch: nach Hoehe von hell nach dunkel, je Zelle etwas anders
@@ -501,7 +504,7 @@ async function main() {
   view(false);
 
   $('legend').hidden = !meta.hasDepth;
-  $('legend').innerHTML = '<b>Tiefe (m)</b>' + (meta.depthOffset ? DEPTH_LAKE : DEPTH.filter(([d]) => d <= Math.max(5, -meta.zmin) * 1.4))
+  $('legend').innerHTML = '<b>Tiefe (m)</b>' + (meta.depthOffset ? lakeScale(meta) : DEPTH.filter(([d]) => d <= Math.max(5, -meta.zmin) * 1.4))
     .map(([d, c]) => `<span><span class="sw" style="background:${c}"></span>${String(d).replace('.', ',')}</span>`).join('')
     + (meta.level ? `<span><small>bei ${meta.level.toFixed(2).replace('.', ',')} m NHN</small></span>` : '');
 

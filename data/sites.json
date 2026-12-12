@@ -124,10 +124,6 @@
   },
   {
    "id": "duemmer",
-   "pegel": {
-    "url": "https://132pippo.github.io/pegel-duemmer/data/duemmer-ost.csv",
-    "nullNN": 35
-   },
    "name": "Dümmer",
    "label": "Dümmer (Niedersachsen)",
    "timezone": "Europe/Berlin",
@@ -187,6 +183,10 @@
     "where": "Station an Land, knapp 9 km nördlich des Sees",
     "credit": "Deutscher Wetterdienst über Bright Sky (CC BY 4.0)",
     "url": "https://brightsky.dev"
+   },
+   "pegel": {
+    "url": "https://132pippo.github.io/pegel-duemmer/data/duemmer-ost.csv",
+    "nullNN": 35
    }
   },
   {
@@ -233,7 +233,11 @@
     "Luftbild: Geobasis NRW, Digitale Orthophotos (<a href=\"https://www.govdata.de/dl-de/zero-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/zero-2-0</a>), verkleinert, Daten geändert. Straßen, Bahnlinien, Flüsse und Seefläche: © OpenStreetMap-Mitwirkende (ODbL)."
    ],
    "waterKind": "lake",
-   "hasDepth": false
+   "hasDepth": false,
+   "rivers": [
+    "Stever",
+    "Halterner Mühlenbach"
+   ]
   },
   {
    "id": "palamos",
@@ -403,6 +407,68 @@
     "url": "https://www.dmi.dk/friedata",
     "lat": 55.0142,
     "lon": 10.5686
+   }
+  },
+  {
+   "id": "schwerin_innen",
+   "name": "Schweriner Innensee",
+   "label": "Schweriner See – Innensee (Mecklenburg)",
+   "timezone": "Europe/Berlin",
+   "models": [
+    {
+     "id": "dwd_icon_d2",
+     "name": "ICON-D2",
+     "grid": "2 km",
+     "km": 2.2,
+     "color": "#2a78d6",
+     "fine": true
+    },
+    {
+     "id": "dwd_icon_eu",
+     "name": "ICON-EU",
+     "grid": "7 km",
+     "km": 7,
+     "color": "#eb6834",
+     "fine": false
+    },
+    {
+     "id": "dmi_harmonie_arome_europe",
+     "name": "HARMONIE DMI",
+     "grid": "2 km",
+     "km": 2,
+     "color": "#1baf7a",
+     "fine": true
+    },
+    {
+     "id": "ecmwf_ifs",
+     "name": "ECMWF",
+     "grid": "9 km",
+     "km": 9,
+     "color": "#e87ba4",
+     "fine": false
+    }
+   ],
+   "attribution": [
+    "Gelände und Oberfläche: © GeoBasis-DE/M-V 2026 (<a href=\"https://creativecommons.org/licenses/by/4.0/deed.de\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>), Daten geändert.",
+    "Luftbild: © GeoBasis-DE/M-V 2026 (<a href=\"https://creativecommons.org/licenses/by/4.0/deed.de\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>), verkleinert, Daten geändert. Straßen, Bahnlinien, Gewässer: © OpenStreetMap-Mitwirkende (ODbL).",
+    "Wassertiefen: Ministerium für Landwirtschaft, Umwelt und Verbraucherschutz M-V, Seenreferat, Tiefenkarte 2000, aus der veröffentlichten Karte abgelesen und eingepasst. Nicht zur Navigation."
+   ],
+   "waterKind": "lake",
+   "hasDepth": false,
+   "rivers": [
+    "Stör",
+    "Aubach"
+   ],
+   "station": {
+    "provider": "dwd",
+    "wmo": true,
+    "code": "10162",
+    "name": "Schwerin (DWD)",
+    "lat": 53.6425,
+    "lon": 11.3872,
+    "where": "Station an Land am westlichen Stadtrand von Schwerin, rund 6 km westlich der Seemitte",
+    "credit": "Deutscher Wetterdienst über Bright Sky (CC BY 4.0)",
+    "url": "https://brightsky.dev"
    }
   },
   {

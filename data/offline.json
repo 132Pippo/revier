@@ -1,14 +1,14 @@
 {
  "app": {
   "./": "",
-  "app.js": "7ce250ced705",
+  "app.js": "98d7d61a12ec",
   "areas.js": "1959c0e6a474",
-  "briefing.js": "8b25e48c6a2b",
+  "briefing.js": "cf8442e5bc64",
   "course.js": "0812a6cb539a",
   "current.js": "ad7be204eebe",
   "data/classes.json": "114ac16b58a1",
   "data/modellhinweise.json": "de22d6f6284b",
-  "data/sites.json": "235337b36dc0",
+  "data/sites.json": "17237fdb1af2",
   "dmi.js": "608cd61252a2",
   "ebenen.js": "9290abe1bf5e",
   "fluesse.js": "592f108b2d36",
@@ -28,7 +28,7 @@
   "station.js": "b9e8f4859f5f",
   "stationmarke.js": "ccf17b6aac24",
   "strassen.js": "94327ac21545",
-  "uebersicht.js": "97aa299acf05",
+  "uebersicht.js": "d3f0793d7b5f",
   "vendor/OrbitControls.js": "09d3d988419b",
   "vendor/three.core.js": "1d4701bd2f23",
   "vendor/three.module.js": "f7cfa843487e",
@@ -165,6 +165,16 @@
    "data/rantzausminde/shade.bin": "881edcccc4e0",
    "data/rantzausminde/source.bin": "bf7b1d4bb252",
    "data/rantzausminde/terrain.q.bin": "140e19ee9ed4"
+  },
+  "schwerin_innen": {
+   "data/schwerin_innen/buildings.json": "ecddddeec8b9",
+   "data/schwerin_innen/canopy.q.bin": "162c4119ceab",
+   "data/schwerin_innen/meta.json": "09b8512a420d",
+   "data/schwerin_innen/ortho.webp": "127a89c04e5f",
+   "data/schwerin_innen/roads.json": "599e857e8ece",
+   "data/schwerin_innen/shade.bin": "201c31e28691",
+   "data/schwerin_innen/source.bin": "91cba4c22414",
+   "data/schwerin_innen/terrain.q.bin": "dae28559d177"
   },
   "sorpesee": {
    "data/sorpesee/buildings.json": "5739e64556d6",
