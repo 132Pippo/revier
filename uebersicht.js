@@ -20,6 +20,7 @@ const PLACE = {                       // Abfragepunkt auf dem Wasser
   steinhude: { lat: 52.470, lon: 9.330, cell: 'nearest', marine: null },
   zwischenahn: { lat: 53.199, lon: 8.016, cell: 'nearest', marine: null },
   aarhus: { lat: 56.165, lon: 10.29, cell: 'sea', marine: [56.165, 10.29] },
+  haltern: { lat: 51.746, lon: 7.225, cell: 'nearest', marine: null },
   sorpesee: { lat: 51.3366, lon: 7.9505, cell: 'nearest', marine: null },
   douarnenez: { lat: 48.12, lon: -4.32, cell: 'sea', marine: [48.125, -4.33] },
   torbole: { lat: 45.858, lon: 10.866, cell: 'nearest', marine: null, fineOnly: true },   // enges Tal: grobe Modelle sehen es nicht

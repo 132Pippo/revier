@@ -190,6 +190,52 @@
    }
   },
   {
+   "id": "haltern",
+   "name": "Halterner Stausee",
+   "label": "Halterner Stausee (Münsterland)",
+   "timezone": "Europe/Berlin",
+   "models": [
+    {
+     "id": "dwd_icon_d2",
+     "name": "ICON-D2",
+     "grid": "2 km",
+     "km": 2.2,
+     "color": "#2a78d6",
+     "fine": true
+    },
+    {
+     "id": "dwd_icon_eu",
+     "name": "ICON-EU",
+     "grid": "7 km",
+     "km": 7,
+     "color": "#eb6834",
+     "fine": false
+    },
+    {
+     "id": "dmi_harmonie_arome_europe",
+     "name": "HARMONIE DMI",
+     "grid": "2 km",
+     "km": 2,
+     "color": "#1baf7a",
+     "fine": true
+    },
+    {
+     "id": "ecmwf_ifs",
+     "name": "ECMWF",
+     "grid": "9 km",
+     "km": 9,
+     "color": "#e87ba4",
+     "fine": false
+    }
+   ],
+   "attribution": [
+    "Gelände und Oberfläche: Geobasis NRW (<a href=\"https://www.govdata.de/dl-de/zero-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/zero-2-0</a>), Daten geändert.",
+    "Luftbild: Geobasis NRW, Digitale Orthophotos (<a href=\"https://www.govdata.de/dl-de/zero-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/zero-2-0</a>), verkleinert, Daten geändert. Straßen, Bahnlinien, Flüsse und Seefläche: © OpenStreetMap-Mitwirkende (ODbL)."
+   ],
+   "waterKind": "lake",
+   "hasDepth": false
+  },
+  {
    "id": "palamos",
    "name": "Palamós",
    "label": "Palamós (Costa Brava)",
