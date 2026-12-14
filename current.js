@@ -6,8 +6,10 @@ import { loadDmi, loadDmiGrid, gridAt } from './dmi.js';
 
 const RADAR_FRESH = 4 * 3600000;    // so lange gilt in "nach Zeitregler" noch die letzte Messung
 const MPM = 1852 / 60;              // kn -> Meter pro Minute (Anzeige)
-// Farbskala der Linien in Meter pro Minute
-const SPEED = [[0, '#eaf6ff'], [5, '#8fe6ff'], [10, '#63f5b4'], [20, '#ffe066'], [30, '#ff8a5c'], [45, '#e0447c']];
+// Farbskala nach Staerke in Meter pro Minute (Linien und Karte), gleitend zwischen diesen Stuetzstellen.
+// Unter 5 m/min spielt der Strom beim Segeln keine Rolle: die Karte bleibt dort frei.
+const SPEED = [[5, '#2fbf71'], [10, '#b5d93a'], [15, '#ffd43b'], [20, '#fd8d3c'], [30, '#e03131'], [45, '#9c36b5']];
+const CALM = '#e8f4fb';
 // Farbkarte: Anteil der Stroemung gegenueber freiem, tiefem Wasser
 const CLASSES = [[0.25, '#174a8c', 'unter 25 %'], [0.5, '#2a78d6', '25–50 %'], [0.75, '#79aae6', '50–75 %'], [0.9, '#b7d3f2', '75–90 %'],
   [1.1, '#d9d8d4', 'etwa wie draußen'], [1.25, '#ec8483', '110–125 %'], [Infinity, '#c23b3a', 'über 125 %']];
@@ -23,22 +25,20 @@ function cause(factor, depth, hmax, base) {
   const byDepth = depthShare(depth, hmax, base), byShape = factor / byDepth; // factor = byDepth * byShape
   return byDepth <= byShape ? 0 : 1;
 }
-// Farbkarte, wenn das Feld direkt aus dem Meeresmodell kommt: Staerke in Meter pro Minute
-const AMOUNT = [[10, '#174a8c', 'unter 10'], [20, '#2a78d6', '10–20'], [30, '#79aae6', '20–30'], [45, '#d9d8d4', '30–45'],
-  [60, '#ec8483', '45–60'], [Infinity, '#c23b3a', 'über 60 m/min']];
 const COMPASS = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 const $ = (id) => document.getElementById(id);
 const toward = (d) => `${COMPASS[Math.round(d / 22.5) % 16]} (${Math.round(d) % 360}°)`;
 const speed = (knots) => `${Math.round(knots * MPM)} m/min`;
 
-function color(knots) {
-  const v = knots * MPM;
-  for (let i = 1; i < SPEED.length; i++) {
-    const [b, cb] = SPEED[i], [a, ca] = SPEED[i - 1];
-    if (v <= b) return new THREE.Color(ca).lerp(new THREE.Color(cb), (v - a) / (b - a));
-  }
-  return new THREE.Color(SPEED.at(-1)[1]);
+// Farbe zu einer Staerke in m/min
+function shade(v) {
+  const i = SPEED.findIndex(([at]) => v <= at);
+  if (i === 0) return new THREE.Color(SPEED[0][1]);
+  if (i < 0) return new THREE.Color(SPEED.at(-1)[1]);
+  const [a, from] = SPEED[i - 1], [b, to] = SPEED[i];
+  return new THREE.Color(from).lerp(new THREE.Color(to), (v - a) / (b - a));
 }
+const color = (knots) => (knots * MPM < 5 ? new THREE.Color(CALM) : shade(knots * MPM));
 
 export async function initCurrent({ world, meta, z, site }) {
   const response = await fetch(`data/${site.id}/current.json`, { cache: 'no-store' });
@@ -261,6 +261,7 @@ export async function initCurrent({ world, meta, z, site }) {
       }
       return out;
     };
+    const WHITE = new THREE.Color('#ffffff');
     const pos = [], tint = [], along = [], across = [], phase = [], idx = [];
     let id = 0;
     for (let sy = -halfY + 150; sy < halfY; sy += 340) {
@@ -276,7 +277,7 @@ export async function initCurrent({ world, meta, z, site }) {
           const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
           const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
           if (i) t += STEP / Math.max(0.1, p.speed) * 0.5;
-          const c = color(p.speed);
+          const c = $('cMap').value === 'speed' ? WHITE : color(p.speed);
           for (const side of [-1, 1]) {
             pos.push(p.x + nx * side * 22, p.y + ny * side * 22, 14);
             tint.push(c.r, c.g, c.b); along.push(t); across.push(side); phase.push((id * 0.618) % 1);
@@ -313,9 +314,11 @@ export async function initCurrent({ world, meta, z, site }) {
   function drawMap(p) {
     const image = g.createImageData(index.cols, index.rows);
     for (let k = 0; k < index.cols * index.rows; k++) {
-      if (box) {
+      if ($('cMap').value === 'speed') {
         const f = field(-halfX + (k % index.cols + 0.5) * index.res, halfY - (Math.floor(k / index.cols) + 0.5) * index.res);
-        if (f) image.data.set([...rgb(AMOUNT.find(([limit]) => f.speed * MPM < limit)[1]), 200], k * 4);
+        if (!f) continue;
+        const v = f.speed * MPM, cover = Math.min(1, Math.max(0, (v - 4) / 2));   // um 5 m/min weich einblenden
+        if (cover) image.data.set([...rgb(`#${shade(v).getHexString()}`), Math.round(205 * cover)], k * 4);
         continue;
       }
       const f = p.factor[k];
@@ -334,9 +337,15 @@ export async function initCurrent({ world, meta, z, site }) {
   const swatch = (c, text) => `<span style="white-space:nowrap"><span class="sw" style="background:${c}"></span>${text}</span>`;
   const legend = () => {
     const kind = $('cMap').value;
+    // Balken mit Zahlen an den Stuetzstellen, gleichmaessig nach m/min geteilt
+    const at = (v) => `${((v - 5) / 40 * 100).toFixed(1)}%`;
+    const scale = `<span style="display:block;margin:4px 6px 0"><span style="display:block;height:10px;border-radius:3px;background:linear-gradient(90deg,${SPEED.map(([v, c]) => `${c} ${at(v)}`).join(',')})"></span>`
+      + `<span style="display:block;position:relative;height:16px">${SPEED.map(([v]) => `<span style="position:absolute;left:${at(v)};transform:translateX(-50%)">${v}</span>`).join('')}</span></span>`
+      + '<span>m/min, ab 45 bleibt es violett.</span>';
     const colors = kind === 'cause' ? CAUSES.map(([c, text]) => swatch(c, text))
-      : kind === 'speed' ? (box ? AMOUNT : CLASSES).map(([, c, text]) => swatch(c, text)) : [];
-    $('cLegend').innerHTML = colors.join(' ').replace('wie draußen', wie) + '<br><span>Linien: </span>' + SPEED.map(([v, c]) => `<span style="white-space:nowrap"><span class="sw" style="background:${c}"></span>${v}</span>`).join(' ') + ' m/min';
+      : kind === 'share' ? CLASSES.map(([, c, text]) => swatch(c, text)) : [];
+    $('cLegend').innerHTML = kind === 'speed' ? `${scale}<br>Unter 5 m/min bleibt die Karte frei.`
+      : colors.join(' ').replace('wie draußen', wie) + '<br><span>Linien: </span>' + scale;
   };
   legend();
 
@@ -346,8 +355,7 @@ export async function initCurrent({ world, meta, z, site }) {
   const ASSUMED = dmi ? 10 : 15;          // m/min
   if (!radar) for (const o of $('cMap').options) o.textContent = o.textContent.replace('von draußen', dmi ? 'der Bezugsstelle' : 'der Rinne');
   if (box) {
-    $('cMap').querySelector('[value=cause]').remove();
-    $('cMap').querySelector('[value=speed]').textContent = 'Wie viel? (m/min)';
+    for (const v of ['share', 'cause']) $('cMap').querySelector(`[value=${v}]`).remove();
     document.querySelector('#curContent details p.dmi').innerHTML = '<b>Woher kommen die Werte?</b> Direkt aus der Prognose des Dänischen Meteorologischen Instituts (DKSS, stündlich, rund 5 Tage). Das Modell rechnet Punkte etwa alle 900 m, dazwischen mittelt die App. Details am Ufer, an Molen und Landspitzen sind damit nicht aufgelöst. Es ist eine Modellrechnung, keine Messung.';
   }
   $('cSource').innerHTML = !live
@@ -528,8 +536,9 @@ export async function initCurrent({ world, meta, z, site }) {
     }
     $('cStatus').textContent = dmi ? 'Lade Prognose vom DMI …' : 'Lade Radarmessung und Prognose …';
     const [measured, model] = await Promise.allSettled(dmi ? [Promise.resolve([]), box ? loadDmiGrid(box, dmi.point) : loadDmi(dmi.point)] : [loadRadar(), loadForecast()]);
-    history = measured.status === 'fulfilled' ? measured.value : [];
-    forecast = model.status === 'fulfilled' ? model.value : [];
+    // faellt ein Abruf aus, bleibt der fruehere Stand stehen
+    if (measured.status === 'fulfilled') history = measured.value;
+    if (model.status === 'fulfilled') forecast = model.value;
     $('cStatus').textContent = [
       history.length || dmi ? '' : 'Der Radarserver liefert gerade keine brauchbaren Werte.',
       forecast.length ? `${forecast.fallback ? 'ICATMAR liefert keine Prognose: ersatzweise grobes Modell von Open-Meteo (rund 8 km), ' : 'Prognose '}bis ${clock.format(forecast.at(-1).time)} Uhr.` : `Die Prognose ist gerade nicht abrufbar${dmi ? ', der DMI-Server ist oft ausgelastet. Später „Neu laden“' : ''}.`,
@@ -546,7 +555,7 @@ export async function initCurrent({ world, meta, z, site }) {
   $('cMap').onchange = () => {
     legend();
     map.visible = !!$('cMap').value && !!drive;
-    if (current) drawMap(current);
+    if (current) { drawStream(field); drawMap(current); }
   };
   $('cRadar').onchange = (e) => { offshore.visible = e.target.checked; if (drive) drawStream(field); };
   $('cReload').onclick = refresh;
@@ -557,6 +566,7 @@ export async function initCurrent({ world, meta, z, site }) {
       $('radarBadge').hidden = !visible;
       if (visible) loading ??= refresh(); // erst beim ersten Oeffnen abrufen
     },
+    reload() { if (live && loading) loading = loading.then(refresh); },   // nur was schon geladen war
     // ---- fuer den Kursplaner: Stroemung in m/min und wohin
     ensure() { return live ? (loading ??= refresh()) : Promise.resolve(loading); },
     // Zeitpunkt des Zeitreglers (ms)

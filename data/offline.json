@@ -1,11 +1,11 @@
 {
  "app": {
   "./": "",
-  "app.js": "98d7d61a12ec",
+  "app.js": "18cff842d720",
   "areas.js": "1959c0e6a474",
   "briefing.js": "cf8442e5bc64",
   "course.js": "0812a6cb539a",
-  "current.js": "ad7be204eebe",
+  "current.js": "a987e2aef289",
   "data/classes.json": "114ac16b58a1",
   "data/modellhinweise.json": "de22d6f6284b",
   "data/sites.json": "17237fdb1af2",
@@ -20,7 +20,7 @@
   "icon-512.png": "11aac7632203",
   "icon-maske-512.png": "1eaf2c5c737d",
   "index.html": "b72ad23c76c0",
-  "karte.html": "dc917db40136",
+  "karte.html": "5929363556b2",
   "manifest.webmanifest": "9a6375003e03",
   "modellinfo.js": "1070bb98b43b",
   "offline.js": "01f03ad454d2",
@@ -28,12 +28,12 @@
   "station.js": "b9e8f4859f5f",
   "stationmarke.js": "ccf17b6aac24",
   "strassen.js": "94327ac21545",
-  "uebersicht.js": "d3f0793d7b5f",
+  "uebersicht.js": "53f38d2c1a86",
   "vendor/OrbitControls.js": "09d3d988419b",
   "vendor/three.core.js": "1d4701bd2f23",
   "vendor/three.module.js": "f7cfa843487e",
-  "wetter.js": "cf4a82cc23ca",
-  "wind.js": "01568364d4f5",
+  "wetter.js": "73a37edae280",
+  "wind.js": "59c7f1216314",
   "windfarben.js": "275f33858856"
  },
  "sites": {

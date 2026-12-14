@@ -52,3 +52,17 @@ export async function weather(url, force = false) {
     throw err;
   }
 }
+
+// Kommt die App aus dem Hintergrund nach vorn und sind die Daten aelter als 20 Minuten, neu holen. Ein Neustart
+// ist das am Handy nicht: ohne das hier blieben Vorhersage und Messwerte auf dem Stand vom letzten Oeffnen.
+export function onResume(reload, maxAge = 20 * 60000) {
+  let loaded = Date.now();
+  const check = () => {
+    if (document.hidden || !navigator.onLine || Date.now() - loaded < maxAge) return;
+    loaded = Date.now();
+    reload();
+  };
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', check);
+}

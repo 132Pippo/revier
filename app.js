@@ -1,3 +1,4 @@
+import { onResume } from './wetter.js';
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { initWind, preloadCfd } from './wind.js';
@@ -577,6 +578,8 @@ async function main() {
       course.update();                             // falls die Bahn schon vor den Wetterdaten angehakt wurde
       if (tab === 'course' && !courseOffered) { courseOffered = true; if (!$('rShow').checked) $('rShow').click(); }
     }).catch((e) => console.error(e));
+
+  onResume(() => { wind?.reload(); current?.reload(); });   // nach laengerer Pause am Handy
 
   // Revierwechsel innerhalb der 3D-Karte: Ebenen, Reiter, Kippwinkel, Abstand und (falls verstellt) Ueberhoehung bleiben.
   // Beim Oeffnen vom Wetter oder beim Neuladen gilt das nicht: dort sind Windlinien und Windfarben an.

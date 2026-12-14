@@ -1,7 +1,7 @@
 // Startseite: Wettermodelle als Diagramm und Stundentabelle, dazu Welle und Stroemung (Palamos)
 import { loadRadar, loadForecast } from './icatmar.js';
 import { WIND, blend } from './windfarben.js';
-import { weather } from './wetter.js';
+import { weather, onResume } from './wetter.js';
 import { modelBoxes } from './modellinfo.js';
 import { loadStation, stationLine, stationTable, stationTrend, hourly } from './station.js';
 import { initRevierwahl } from './revierwahl.js';
@@ -363,12 +363,6 @@ function atClock(start, count) {
   const hour = hourOf(Math.round(Date.now() / 3600000) * 3600);
   return closest(day, (c) => Math.abs(hourOf(times[cols[c]]) - hour));
 }
-// Kommt die App nach laengerer Pause wieder nach vorn, steht sie noch auf der alten Zeit: auf jetzt stellen
-let hiddenAt = 0;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) hiddenAt = Date.now();
-  else if (hiddenAt && Date.now() - hiddenAt > 20 * 60000 && data && cols.length) jump(toNow());
-});
 
 // Beim seitlichen Scrollen wandert die Auswahl mit und bleibt an derselben Stelle auf dem Bildschirm.
 // "offset" ist ihr Abstand in Spalten vom linken Rand; hoch und runter scrollen aendert nichts an der Zeit.
@@ -491,6 +485,15 @@ async function main() {
   yearNote = loadYearNote().catch((e) => { console.warn(e); return ''; });
   if (site.station) showStation();           // Messwerte kommen auch, wenn die Vorhersage ausfaellt
 
+  await refresh();
+  // nach laengerer Pause: Vorhersage, Station und Stroemung neu holen und wieder auf "jetzt" stellen
+  onResume(() => {
+    if (site.station) showStation();
+    refresh().catch((e) => console.warn(e));   // ohne Netz bleibt der bisherige Stand stehen
+  });
+}
+
+async function refresh() {
   await load();
   render();
   jump(toNow());                               // bei "jetzt" beginnen, Vergangenes liegt links

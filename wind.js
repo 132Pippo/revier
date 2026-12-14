@@ -928,6 +928,7 @@ export async function initWind(ctx) {
   await refresh();
 
   return {
+    reload() { t = 0; return refresh(); },       // neu holen und wieder auf die naechste Stunde
     setVisible(visible) { layer.visible = visible; flatWater(); scale(); },
     // ---- fuer den Kursplaner
     onUpdate(f) { listeners.push(f); },
