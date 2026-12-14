@@ -363,8 +363,9 @@ export async function initCurrent({ world, meta, z, site }) {
     : (radar ? '<option value="auto">nach Zeitregler (Radar, später Prognose)</option><option value="radar">letzte Radarmessung</option>' : '')
     + '<option value="forecast">Prognose zum Zeitregler</option>'
     // eigene Annahmen brauchen die gerechnete Verteilung, die es mit dem DMI-Gitter nicht gibt
-    + (box ? [] : [0, 45, 90, 135, 180, 225, 270, 315])
-      .map((d) => `<option value="${d}">Annahme: ${ASSUMED} m/min nach ${COMPASS[d / 22.5]}</option>`).join('');
+    // enge Gewaesser (nur zwei Faelle): Annahmen nur in diese Richtungen
+    + (box ? [] : index.cases.length <= 2 ? index.cases.map((c) => c.dir) : [0, 45, 90, 135, 180, 225, 270, 315])
+      .map((d) => `<option value="${d}">Annahme: ${ASSUMED} m/min nach ${COMPASS[Math.round(d / 22.5) % 16]}</option>`).join('');
 
   function radarField(x, y) {
     let sum = 0, u = 0, v = 0, nearest = Infinity;
@@ -419,6 +420,11 @@ export async function initCurrent({ world, meta, z, site }) {
       + '<small>Die Zahlen stammen aus der Rechnung. Welches Hindernis genannt wird, leite ich aus der Lage ab.</small></div>';
   }
 
+  // Enge Rinne (nur zwei Faelle): Das DMI-Modell ist dafuer zu grob, seine Richtung laeuft oft quer zur Rinne.
+  // Uebernommen werden Staerke und ob es nach Ost oder West geht, die Richtung kommt aus der eigenen Rechnung.
+  const narrow = dmi && !box && index.cases.length <= 2;
+  const turnTo = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  const along = (f) => ({ ...f, dir: index.cases.reduce((a, b) => (turnTo(b.dir, f.dir) < turnTo(a.dir, f.dir) ? b : a)).dir });
   const forecastAt = (time) => forecast.find((f) => Math.abs(f.time - time) <= 1800000) ?? null;
   // Welcher Wert treibt die Bucht an? Haengt von der Auswahl und vom Zeitregler ab.
   function choose() {
@@ -538,7 +544,7 @@ export async function initCurrent({ world, meta, z, site }) {
     const [measured, model] = await Promise.allSettled(dmi ? [Promise.resolve([]), box ? loadDmiGrid(box, dmi.point) : loadDmi(dmi.point)] : [loadRadar(), loadForecast()]);
     // faellt ein Abruf aus, bleibt der fruehere Stand stehen
     if (measured.status === 'fulfilled') history = measured.value;
-    if (model.status === 'fulfilled') forecast = model.value;
+    if (model.status === 'fulfilled') forecast = narrow ? model.value.map(along) : model.value;
     $('cStatus').textContent = [
       history.length || dmi ? '' : 'Der Radarserver liefert gerade keine brauchbaren Werte.',
       forecast.length ? `${forecast.fallback ? 'ICATMAR liefert keine Prognose: ersatzweise grobes Modell von Open-Meteo (rund 8 km), ' : 'Prognose '}bis ${clock.format(forecast.at(-1).time)} Uhr.` : `Die Prognose ist gerade nicht abrufbar${dmi ? ', der DMI-Server ist oft ausgelastet. Später „Neu laden“' : ''}.`,
