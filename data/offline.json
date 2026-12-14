@@ -1,7 +1,7 @@
 {
  "app": {
   "./": "",
-  "app.js": "18cff842d720",
+  "app.js": "ffcaec9cd61e",
   "areas.js": "1959c0e6a474",
   "briefing.js": "f131f0f18240",
   "course.js": "0812a6cb539a",
@@ -10,7 +10,7 @@
   "data/modellhinweise.json": "de22d6f6284b",
   "data/sites.json": "d78cb2c08574",
   "dmi.js": "608cd61252a2",
-  "ebenen.js": "9290abe1bf5e",
+  "ebenen.js": "55ef6e963033",
   "fluesse.js": "592f108b2d36",
   "gesten.js": "91402d0ae959",
   "gewitter.js": "3831a3122917",
@@ -20,7 +20,7 @@
   "icon-512.png": "11aac7632203",
   "icon-maske-512.png": "1eaf2c5c737d",
   "index.html": "b72ad23c76c0",
-  "karte.html": "5929363556b2",
+  "karte.html": "703919f2b78e",
   "manifest.webmanifest": "9a6375003e03",
   "modellinfo.js": "1070bb98b43b",
   "offline.js": "01f03ad454d2",
@@ -28,6 +28,7 @@
   "station.js": "b9e8f4859f5f",
   "stationmarke.js": "ccf17b6aac24",
   "strassen.js": "94327ac21545",
+  "tonnen.js": "405f1b8a9824",
   "uebersicht.js": "f4db980f4e4f",
   "vendor/OrbitControls.js": "09d3d988419b",
   "vendor/three.core.js": "1d4701bd2f23",
@@ -108,10 +109,12 @@
    "data/duemmer/cfd_315_ti.bin": "b655584b0ed6",
    "data/duemmer/meta.json": "3fda484f766a",
    "data/duemmer/ortho.webp": "814ab5922514",
+   "data/duemmer/revier.json": "d0ea0e3784af",
    "data/duemmer/rivers.json": "d7c74a3ec0aa",
    "data/duemmer/roads.json": "9c58d9bb48b2",
    "data/duemmer/shade.bin": "328510bcc526",
    "data/duemmer/source.bin": "cabcd75c5073",
+   "data/duemmer/sperr.bin": "15fa690d8208",
    "data/duemmer/terrain.q.bin": "4f96d95d3c8a"
   },
   "gluecksburg": {

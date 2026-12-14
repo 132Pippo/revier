@@ -21,6 +21,8 @@ const LAYERS = [
   { group: 'Wind', label: 'Unruhe', hint: 'Böigkeit durch Gelände', on: () => $('wTurb').checked && !onCurrent(), show: () => available($('wTurb')), toggle: wind('wTurb') },
   { group: 'Regatta', label: 'Bahn', hint: 'Bahn und Marken zeigen', on: () => $('rShow').checked, show: () => true, toggle: () => $('rShow').click() },
   { group: 'Regatta', label: 'Gebiete', hint: 'Bahngebiete des Reviers', on: () => $('areas').checked, show: () => available($('areas')), toggle: () => $('areas').click() },
+  { ...check('buoys', 'Tonnenkreis', 'Tonnen 0 bis 8, ungefähre Lage', 'Regatta') },
+  { ...check('reserve', 'Naturschutzgebiet', 'gesperrte Fläche mit Bojenlinie', 'Regatta') },
   { group: 'Regatta', label: 'Risikozonen', hint: 'im Spielfeld der Bahn', on: () => $('rShow').checked && $('rZones').checked, show: () => true,
     toggle: () => { if (!$('rShow').checked) { $('rShow').click(); if ($('rZones').checked) return; } $('rZones').click(); } },
   { ...check('sat', 'Luftbild', 'Foto statt Farben, blendet Straßen und Flüsse aus', 'Gelände und Bild') },

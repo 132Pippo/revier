@@ -1,3 +1,4 @@
+import { buoyMarks } from './tonnen.js';
 import { onResume } from './wetter.js';
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
@@ -190,7 +191,7 @@ async function main() {
   geo.setAttribute('coarse', new THREE.BufferAttribute(coarse, 1));
 
   const band = 0;   // frueher ein Rand, der in den Dunst uebergeht; abgeschafft, Baeume und Haeuser laufen bis zum Rand
-  const uniforms = { uContours: { value: meta.hasDepth ? 1 : 0 }, uDepthOff: { value: meta.depthOffset ?? 0 }, uStep: { value: meta.depthOffset && meta.zmin >= -8 ? 0.25 : 5 }, uQuality: { value: 0 }, uTime: { value: 0 },
+  const uniforms = { uContours: { value: meta.hasDepth ? 1 : 0 }, uDepthOff: { value: meta.depthOffset ?? 0 }, uStep: { value: meta.depthOffset && meta.zmin >= -8 ? 0.25 : 5 }, uQuality: { value: 0 }, uTime: { value: 0 }, uReserve: { value: 0 },
     uSat: { value: null }, uSatMix: { value: 0 }, uWaterFlat: { value: 0 }, uHalf: { value: new THREE.Vector2(sizeX / 2, sizeY / 2) }, uBand: { value: band }, uSky: { value: new THREE.Color('#dfe9f1') } };
   const open = new Float32Array(W * H);
   geo.setAttribute('open', new THREE.BufferAttribute(open, 1));
@@ -198,12 +199,14 @@ async function main() {
     for (const id of ['contours', 'quality']) $(id).closest('label').hidden = true;
   }
   if (meta.depthOffset) $('quality').closest('label').hidden = true;     // keine groben Daten zu markieren
+  const closed = new Float32Array(W * H);     // Naturschutzgebiet, je Gitterpunkt (siehe revierEbenen)
+  geo.setAttribute('closed', new THREE.BufferAttribute(closed, 1));
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = 'attribute float elev; attribute float coarse; attribute float open; varying float vElev; varying float vCoarse; varying float vOpen; varying vec2 vXY; varying vec2 vUvS;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vElev = elev; vCoarse = coarse; vOpen = open; vXY = position.xy; vUvS = uv;');
-    shader.fragmentShader = 'uniform float uContours; uniform float uQuality; uniform float uTime; uniform vec2 uHalf; uniform float uBand; uniform vec3 uSky; uniform sampler2D uSat; uniform float uSatMix; uniform float uWaterFlat; uniform float uDepthOff; uniform float uStep; varying vec2 vUvS; varying float vElev; varying float vCoarse; varying float vOpen; varying vec2 vXY;\n' +
+    shader.vertexShader = 'attribute float elev; attribute float coarse; attribute float open; attribute float closed; varying float vClosed; varying float vElev; varying float vCoarse; varying float vOpen; varying vec2 vXY; varying vec2 vUvS;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vElev = elev; vCoarse = coarse; vOpen = open; vClosed = closed; vXY = position.xy; vUvS = uv;');
+    shader.fragmentShader = 'uniform float uContours; uniform float uReserve; varying float vClosed; uniform float uQuality; uniform float uTime; uniform vec2 uHalf; uniform float uBand; uniform vec3 uSky; uniform sampler2D uSat; uniform float uSatMix; uniform float uWaterFlat; uniform float uDepthOff; uniform float uStep; varying vec2 vUvS; varying float vElev; varying float vCoarse; varying float vOpen; varying vec2 vXY;\n' +
       'float hash21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
       'float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);\n' +
       '  return mix(mix(hash21(i), hash21(i + vec2(1, 0)), f.x), mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1, 1)), f.x), f.y); }\n' +
@@ -226,7 +229,8 @@ async function main() {
         }
         if (uSatMix > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uSat, vUvS).rgb * 1.12, uSatMix * texture2D(uSat, vUvS).a);   // Luftbild ersetzt die Farben
         // Unter einer Windfarbflaeche ist das Wasser einheitlich hell: Luftbild, Tiefenfarben und Bildraender mischen sich sonst in die Farben
-        if (uWaterFlat > 0.5 && vElev < -0.5) diffuseColor.rgb = vec3(0.90, 0.93, 0.96);`);
+        if (uWaterFlat > 0.5 && vElev < -0.5) diffuseColor.rgb = vec3(0.90, 0.93, 0.96);
+        if (uReserve > 0.5 && vClosed > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.27, 0.07), 0.55);`);
   };
   world.add(new THREE.Mesh(geo, material));
   const terrain = world.children[0];
@@ -647,11 +651,46 @@ async function main() {
     fitView();
     renderer.setSize(innerWidth, innerHeight);
   });
+  // Tonnenkreis und Naturschutzgebiet (nur Duemmer, aus dem Pegel-Projekt uebernommen)
+  let marks = null;
+  if (site.id === 'duemmer') {
+    Promise.all([fetch(`${base}revier.json`).then((r) => r.json()), bin('sperr.bin', Uint8Array)]).then(([revier, sperr]) => {
+      marks = buoyMarks(revier);
+      scene.add(marks.group);
+      closed.set(sperr);
+      geo.attributes.closed.needsUpdate = true;
+      // zweite Toenung knapp ueber dem Wasser, damit das Gebiet auch unter den Windfarben zu sehen bleibt
+      const pic = document.createElement('canvas');
+      pic.width = W; pic.height = H;
+      const image = pic.getContext('2d').createImageData(W, H);
+      sperr.forEach((s, i) => { if (s && z[i] < 0) image.data.set([46, 82, 24, 120], i * 4); });
+      pic.getContext('2d').putImageData(image, 0, 0);
+      const lid = new THREE.Mesh(new THREE.PlaneGeometry(sizeX, sizeY),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pic), transparent: true, depthWrite: false }));
+      lid.material.map.colorSpace = THREE.SRGBColorSpace;
+      lid.position.z = 5;
+      lid.renderOrder = 2;
+      lid.userData.layer = 'reserve';
+      marks.group.add(lid);
+      $('sources').innerHTML += `<br>${revier.quelle}. Maßgeblich sind die Tonnen auf dem Wasser.`;
+      const show = () => {
+        marks.group.children.forEach((o) => { o.visible = $(o.userData.layer).checked; });
+        uniforms.uReserve.value = +$('reserve').checked;
+      };
+      for (const id of ['buoys', 'reserve']) {
+        $(id).closest('label').hidden = false;
+        try { $(id).checked = localStorage.getItem(`ebene-${id}`) !== '0'; } catch { /* ohne Speicher an */ }
+        $(id).onchange = () => { try { localStorage.setItem(`ebene-${id}`, $(id).checked ? '1' : '0'); } catch { /* egal */ } show(); };
+      }
+      show();
+    }).catch((err) => console.error(err));
+  }
   renderer.setAnimationLoop(() => {
     uniforms.uTime.value = performance.now() / 1000;
     controls.update();
     camera.position.z = Math.max(camera.position.z, groundAt(camera.position.x, camera.position.y) + 40); // nicht in Berge hinein
     $('needle').setAttribute('transform', `rotate(${controls.getAzimuthalAngle() * 180 / Math.PI})`);
+    marks?.scale(camera, innerHeight);
     renderer.render(scene, camera);
   });
   window.revier = { meta, camera, controls }; // zum Pruefen in der Konsole
