@@ -21,6 +21,8 @@ const PLACE = {                       // Abfragepunkt auf dem Wasser
   zwischenahn: { lat: 53.199, lon: 8.016, cell: 'nearest', marine: null },
   aarhus: { lat: 56.165, lon: 10.29, cell: 'sea', marine: [56.165, 10.29] },
   haltern: { lat: 51.746, lon: 7.225, cell: 'nearest', marine: null },
+  gluecksburg: { lat: 54.85, lon: 9.53, cell: 'sea', marine: null },
+  baldeney: { lat: 51.397, lon: 7.04, cell: 'nearest', marine: null },
   schwerin_innen: { lat: 53.645, lon: 11.47, cell: 'nearest', marine: null },
   sorpesee: { lat: 51.3366, lon: 7.9505, cell: 'nearest', marine: null },
   douarnenez: { lat: 48.12, lon: -4.32, cell: 'sea', marine: [48.125, -4.33] },

@@ -67,6 +67,65 @@
    }
   },
   {
+   "id": "baldeney",
+   "name": "Baldeneysee",
+   "label": "Baldeneysee (Essen)",
+   "timezone": "Europe/Berlin",
+   "models": [
+    {
+     "id": "dwd_icon_d2",
+     "name": "ICON-D2",
+     "grid": "2 km",
+     "km": 2.2,
+     "color": "#2a78d6",
+     "fine": true
+    },
+    {
+     "id": "dwd_icon_eu",
+     "name": "ICON-EU",
+     "grid": "7 km",
+     "km": 7,
+     "color": "#eb6834",
+     "fine": false
+    },
+    {
+     "id": "dmi_harmonie_arome_europe",
+     "name": "HARMONIE DMI",
+     "grid": "2 km",
+     "km": 2,
+     "color": "#1baf7a",
+     "fine": true
+    },
+    {
+     "id": "ecmwf_ifs",
+     "name": "ECMWF",
+     "grid": "9 km",
+     "km": 9,
+     "color": "#e87ba4",
+     "fine": false
+    }
+   ],
+   "attribution": [
+    "Gelände und Oberfläche: Geobasis NRW (<a href=\"https://www.govdata.de/dl-de/zero-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/zero-2-0</a>), Daten geändert.",
+    "Luftbild: Geobasis NRW, Digitale Orthophotos (<a href=\"https://www.govdata.de/dl-de/zero-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/zero-2-0</a>), verkleinert, Daten geändert. Straßen, Bahnlinien, Flüsse und Seefläche: © OpenStreetMap-Mitwirkende (ODbL)."
+   ],
+   "waterKind": "lake",
+   "hasDepth": false,
+   "rivers": [
+    "Ruhr"
+   ],
+   "station": {
+    "provider": "dwd",
+    "code": "01303",
+    "name": "Essen-Bredeney (DWD)",
+    "lat": 51.4041,
+    "lon": 6.9677,
+    "where": "Station auf der Höhe über dem Ruhrtal, rund 4 km westlich; im Tal weht oft weniger und aus anderer Richtung",
+    "credit": "Deutscher Wetterdienst über Bright Sky (CC BY 4.0)",
+    "url": "https://brightsky.dev"
+   }
+  },
+  {
    "id": "douarnenez",
    "name": "Douarnenez",
    "label": "Douarnenez (Bretagne)",
@@ -187,6 +246,65 @@
    "pegel": {
     "url": "https://132pippo.github.io/pegel-duemmer/data/duemmer-ost.csv",
     "nullNN": 35
+   }
+  },
+  {
+   "id": "gluecksburg",
+   "name": "Glücksburg",
+   "label": "Glücksburg (Flensburger Förde)",
+   "timezone": "Europe/Berlin",
+   "models": [
+    {
+     "id": "dmi_harmonie_arome_europe",
+     "name": "HARMONIE DMI",
+     "grid": "2 km",
+     "km": 2,
+     "color": "#2a78d6",
+     "fine": true
+    },
+    {
+     "id": "dwd_icon_d2",
+     "name": "ICON-D2",
+     "grid": "2 km",
+     "km": 2.2,
+     "color": "#eb6834",
+     "fine": true
+    },
+    {
+     "id": "knmi_harmonie_arome_europe",
+     "name": "HARMONIE KNMI",
+     "grid": "5,5 km",
+     "km": 5.5,
+     "color": "#eda100",
+     "fine": false
+    },
+    {
+     "id": "ecmwf_ifs",
+     "name": "ECMWF",
+     "grid": "9 km",
+     "km": 9,
+     "color": "#e87ba4",
+     "fine": false
+    }
+   ],
+   "attribution": [
+    "Gelände (grob, 30 m): Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die EU und ESA; Daten geändert.",
+    "Wassertiefe: <a href=\"https://www.geoseaportal.de\" target=\"_blank\" rel=\"noopener\">© Bundesamt für Seeschifffahrt und Hydrographie (BSH)</a>, 50-m-Raster, GeoNutzV, Daten geändert; Lücken aus <a href=\"https://emodnet.ec.europa.eu/en/bathymetry\" target=\"_blank\" rel=\"noopener\">EMODnet Bathymetry</a>.",
+    "Küstenlinie, Wald, Hecken: © OpenStreetMap-Mitwirkende (ODbL).",
+    "Messwerte: <a href=\"https://www.dwd.de\" target=\"_blank\" rel=\"noopener\">Deutscher Wetterdienst</a> über <a href=\"https://brightsky.dev\" target=\"_blank\" rel=\"noopener\">Bright Sky</a> (CC BY 4.0).",
+    "Luftbild: <a href=\"https://cloudless.eox.at\" target=\"_blank\" rel=\"noopener\">EOxCloudless</a> von EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025), <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de\" target=\"_blank\" rel=\"noopener\">CC BY-NC-SA 4.0</a>, nur nicht kommerziell, verkleinert, Daten geändert. Straßen und Bahnlinien: © OpenStreetMap-Mitwirkende (ODbL)."
+   ],
+   "waterKind": "sea",
+   "hasDepth": true,
+   "station": {
+    "provider": "dwd",
+    "code": "01666",
+    "name": "Glücksburg-Meierwik (DWD)",
+    "lat": 54.8274,
+    "lon": 9.5058,
+    "where": "Station an Land in Meierwik am Südufer der Förde",
+    "credit": "Deutscher Wetterdienst über Bright Sky (CC BY 4.0)",
+    "url": "https://brightsky.dev"
    }
   },
   {

@@ -3,12 +3,12 @@
   "./": "",
   "app.js": "18cff842d720",
   "areas.js": "1959c0e6a474",
-  "briefing.js": "cf8442e5bc64",
+  "briefing.js": "f131f0f18240",
   "course.js": "0812a6cb539a",
   "current.js": "9b0b7d83fd47",
   "data/classes.json": "114ac16b58a1",
   "data/modellhinweise.json": "de22d6f6284b",
-  "data/sites.json": "17237fdb1af2",
+  "data/sites.json": "6eb6fc5a3ed3",
   "dmi.js": "608cd61252a2",
   "ebenen.js": "9290abe1bf5e",
   "fluesse.js": "592f108b2d36",
@@ -28,7 +28,7 @@
   "station.js": "b9e8f4859f5f",
   "stationmarke.js": "ccf17b6aac24",
   "strassen.js": "94327ac21545",
-  "uebersicht.js": "53f38d2c1a86",
+  "uebersicht.js": "f4db980f4e4f",
   "vendor/OrbitControls.js": "09d3d988419b",
   "vendor/three.core.js": "1d4701bd2f23",
   "vendor/three.module.js": "f7cfa843487e",
@@ -47,6 +47,17 @@
    "data/aarhus/shade.bin": "947148ea4d2d",
    "data/aarhus/source.bin": "72f5248f284d",
    "data/aarhus/terrain.q.bin": "f2a0cc212d13"
+  },
+  "baldeney": {
+   "data/baldeney/buildings.json": "7f4c52eb2b75",
+   "data/baldeney/canopy.q.bin": "0af96d1b502e",
+   "data/baldeney/meta.json": "3a2e3f5575c0",
+   "data/baldeney/ortho.webp": "c679c540c744",
+   "data/baldeney/rivers.json": "bfa4f1b04c6e",
+   "data/baldeney/roads.json": "0ad0967fd33d",
+   "data/baldeney/shade.bin": "316272572594",
+   "data/baldeney/source.bin": "192077764ef1",
+   "data/baldeney/terrain.q.bin": "6e097e65f693"
   },
   "douarnenez": {
    "data/douarnenez/buildings.json": "cc6f275033ac",
@@ -85,6 +96,16 @@
    "data/duemmer/shade.bin": "328510bcc526",
    "data/duemmer/source.bin": "cabcd75c5073",
    "data/duemmer/terrain.q.bin": "4f96d95d3c8a"
+  },
+  "gluecksburg": {
+   "data/gluecksburg/buildings.json": "0c9e8db62bbf",
+   "data/gluecksburg/canopy.q.bin": "ffffea233d4d",
+   "data/gluecksburg/meta.json": "badd30bd27b1",
+   "data/gluecksburg/ortho.webp": "e3849186103c",
+   "data/gluecksburg/roads.json": "c5474fe1ef79",
+   "data/gluecksburg/shade.bin": "d8d802a54398",
+   "data/gluecksburg/source.bin": "d38238978941",
+   "data/gluecksburg/terrain.q.bin": "b1ea042f5383"
   },
   "haltern": {
    "data/haltern/buildings.json": "3d62e164afcc",
