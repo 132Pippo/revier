@@ -288,7 +288,8 @@
     }
    ],
    "attribution": [
-    "Gelände (grob, 30 m): Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die EU und ESA; Daten geändert.",
+    "Gelände deutsche Seite (5 m) und Luftbild deutsche Seite (20 cm, verkleinert): <a href=\"https://opendata.schleswig-holstein.de\" target=\"_blank\" rel=\"noopener\">© GeoBasis-DE/LVermGeo SH</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/deed.de\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, Daten geändert.",
+    "Gelände dänische Seite (grob, 30 m): Copernicus DEM GLO-30, © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt im Rahmen von COPERNICUS durch die EU und ESA; Daten geändert.",
     "Wassertiefe: <a href=\"https://www.geoseaportal.de\" target=\"_blank\" rel=\"noopener\">© Bundesamt für Seeschifffahrt und Hydrographie (BSH)</a>, 50-m-Raster, GeoNutzV, Daten geändert; Lücken aus <a href=\"https://emodnet.ec.europa.eu/en/bathymetry\" target=\"_blank\" rel=\"noopener\">EMODnet Bathymetry</a>.",
     "Küstenlinie, Wald, Hecken: © OpenStreetMap-Mitwirkende (ODbL).",
     "Messwerte: <a href=\"https://www.dwd.de\" target=\"_blank\" rel=\"noopener\">Deutscher Wetterdienst</a> über <a href=\"https://brightsky.dev\" target=\"_blank\" rel=\"noopener\">Bright Sky</a> (CC BY 4.0).",

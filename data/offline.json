@@ -8,7 +8,7 @@
   "current.js": "9b0b7d83fd47",
   "data/classes.json": "114ac16b58a1",
   "data/modellhinweise.json": "de22d6f6284b",
-  "data/sites.json": "6eb6fc5a3ed3",
+  "data/sites.json": "d78cb2c08574",
   "dmi.js": "608cd61252a2",
   "ebenen.js": "9290abe1bf5e",
   "fluesse.js": "592f108b2d36",
@@ -51,6 +51,9 @@
   "baldeney": {
    "data/baldeney/buildings.json": "7f4c52eb2b75",
    "data/baldeney/canopy.q.bin": "0af96d1b502e",
+   "data/baldeney/cfd.json": "a2bf97482941",
+   "data/baldeney/cfd_225.bin": "0d2c4beea55c",
+   "data/baldeney/cfd_225_ti.bin": "45a6fb72fe83",
    "data/baldeney/meta.json": "3a2e3f5575c0",
    "data/baldeney/ortho.webp": "c679c540c744",
    "data/baldeney/rivers.json": "bfa4f1b04c6e",
@@ -98,14 +101,14 @@
    "data/duemmer/terrain.q.bin": "4f96d95d3c8a"
   },
   "gluecksburg": {
-   "data/gluecksburg/buildings.json": "0c9e8db62bbf",
-   "data/gluecksburg/canopy.q.bin": "ffffea233d4d",
-   "data/gluecksburg/meta.json": "badd30bd27b1",
-   "data/gluecksburg/ortho.webp": "e3849186103c",
-   "data/gluecksburg/roads.json": "c5474fe1ef79",
-   "data/gluecksburg/shade.bin": "d8d802a54398",
+   "data/gluecksburg/buildings.json": "91d739f0086c",
+   "data/gluecksburg/canopy.q.bin": "a45697f6ffcb",
+   "data/gluecksburg/meta.json": "a137e068c26d",
+   "data/gluecksburg/ortho.webp": "e40be8cb2b7b",
+   "data/gluecksburg/roads.json": "cafb12f9497b",
+   "data/gluecksburg/shade.bin": "22299b71687f",
    "data/gluecksburg/source.bin": "d38238978941",
-   "data/gluecksburg/terrain.q.bin": "b1ea042f5383"
+   "data/gluecksburg/terrain.q.bin": "38e1e0f7c841"
   },
   "haltern": {
    "data/haltern/buildings.json": "3d62e164afcc",
