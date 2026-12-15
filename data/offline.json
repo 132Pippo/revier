@@ -265,7 +265,9 @@
   "steinhude": {
    "data/steinhude/buildings.json": "e160c57c3cb0",
    "data/steinhude/canopy.q.bin": "29b7086cbde9",
-   "data/steinhude/cfd.json": "e915305a57ac",
+   "data/steinhude/cfd.json": "ae869160672c",
+   "data/steinhude/cfd_000.bin": "884fd8028c33",
+   "data/steinhude/cfd_000_ti.bin": "e6a216efd0e1",
    "data/steinhude/cfd_045.bin": "832d61c4d34d",
    "data/steinhude/cfd_045_ti.bin": "677e5a98f194",
    "data/steinhude/cfd_090.bin": "cc4ba0988ea3",
