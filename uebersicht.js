@@ -3,7 +3,7 @@ import { loadRadar, loadForecast } from './icatmar.js';
 import { WIND, blend } from './windfarben.js';
 import { weather, onResume } from './wetter.js';
 import { modelBoxes } from './modellinfo.js';
-import { loadStation, stationLine, stationTable, stationTrend, hourly } from './station.js';
+import { loadStation, stationLine, stationTable, stationTrend, hourly, extraLines } from './station.js';
 import { initRevierwahl } from './revierwahl.js';
 import { loadDmi } from './dmi.js';
 import { keepOffline } from './offline.js';
@@ -425,11 +425,13 @@ async function showStation() {
     measured = new Map(hourly(rows).map((r) => [r.time / 3600000, r]));
     if (data) render();
     const note = await yearNote;
-    box.innerHTML = `<details><summary>${note ? 'Messverlauf und Modelle im Jahresvergleich' : 'Verlauf (gemessen, 7 Tage)'}</summary>
+    box.innerHTML = `<details><summary>${note ? 'Messverlauf und Modelle im Jahresvergleich' : site.station_extra ? 'Gemessen: Verlauf und weitere Messstellen' : 'Verlauf (gemessen, 7 Tage)'}</summary>
         ${note}
+        <div class="extras"></div>
         <div id="stationTable">${stationTable(rows, site.timezone)}</div>
         <small>Stundenwerte, neueste rechts; für ältere nach rechts wischen. ${site.station.where ?? 'Station am Ufer'}: <a href="${site.station.url}">${site.station.credit}</a>.</small>
       </details>`;
+    if (site.station_extra) extraLines(site.station_extra, site.timezone).then((html) => { box.querySelector('.extras').innerHTML = html; });
     // beim Aufklappen die neuesten Werte zeigen
     box.querySelector('details').ontoggle = () => { $('stationTable').scrollLeft = $('stationTable').scrollWidth; };
   } catch (e) {

@@ -402,7 +402,39 @@
     "Tieferes Wasser: <a href=\"https://emodnet.ec.europa.eu/en/bathymetry\" target=\"_blank\" rel=\"noopener\">EMODnet Bathymetry</a>."
    ],
    "waterKind": "sea",
-   "hasDepth": true
+   "hasDepth": true,
+   "station": {
+    "provider": "meteocat",
+    "code": "DO",
+    "name": "Castell d'Aro (Meteocat)",
+    "lat": 41.80855,
+    "lon": 3.03241,
+    "where": "Station an Land, rund 9 km südwestlich und 2 km hinter der Küste",
+    "credit": "Servei Meteorològic de Catalunya, Dades Obertes",
+    "url": "https://analisi.transparenciacatalunya.cat/d/nzvn-apee"
+   },
+   "station_extra": [
+    {
+     "provider": "meteocat",
+     "code": "YP",
+     "name": "Palafrugell (Meteocat)",
+     "lat": 41.90694,
+     "lon": 3.16073,
+     "where": "Station an Land, rund 7 km nördlich und 3 bis 4 km hinter der Küste",
+     "credit": "Servei Meteorològic de Catalunya, Dades Obertes",
+     "url": "https://analisi.transparenciacatalunya.cat/d/nzvn-apee"
+    },
+    {
+     "provider": "portus",
+     "code": "2798",
+     "name": "Begur (Seeboje)",
+     "lat": 41.9093,
+     "lon": 3.6714,
+     "where": "Boje rund 45 km östlich auf offener See; für die Bucht nur ein Anhalt, was draußen weht",
+     "credit": "Puertos del Estado",
+     "url": "https://portus.puertos.es"
+    }
+   ]
   },
   {
    "id": "raa",

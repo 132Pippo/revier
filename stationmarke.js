@@ -1,6 +1,6 @@
 // Wetterstation in der 3D-Karte: Mast am Standort mit dem zuletzt gemessenen Wind
 import * as THREE from 'three';
-import { loadStation, stationLine, stationTrend, compass } from './station.js';
+import { loadStation, stationLine, stationTrend, compass, extraLines } from './station.js';
 
 export async function initStation({ scene, world, meta, z, site }) {
   const station = site.station;
@@ -10,6 +10,7 @@ export async function initStation({ scene, world, meta, z, site }) {
   out.hidden = false;
   out.innerHTML = rows ? `${stationLine(station, rows, site.timezone)}<br>${stationTrend(rows)}<br><small>${station.where ?? 'Station am Ufer'}, <a href="${station.url}" target="_blank" rel="noopener">${station.credit}</a>. Unabhängig vom Zeitregler.</small>`
     : `Station ${station.name} zurzeit nicht erreichbar.`;
+  if (site.station_extra) extraLines(site.station_extra, site.timezone).then((html) => out.insertAdjacentHTML('beforeend', html));
   const last = rows?.at(-1);
   if (!last) return;
 

@@ -1,7 +1,7 @@
 import { WIND, blend } from './windfarben.js';
 
 // Messwerte einer Wetterstation, bis 7 Tage zurueck. Offene Daten: Meteotrentino (Torbole), Deutscher
-// Wetterdienst ueber Bright Sky, DMI (Rantzausminde) und SMHI (Raa)
+// Wetterdienst ueber Bright Sky, DMI (Rantzausminde), SMHI (Raa), Meteocat und Puertos del Estado (Palamos)
 const KN = 1.94384;
 const COMPASS = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 export const compass = (d) => COMPASS[Math.round(d / 22.5) % 16];
@@ -11,6 +11,8 @@ export async function loadStation(station, hours = 48) {
   if (station.provider === 'dwd') return loadDwd(station, hours);
   if (station.provider === 'dmi') return loadDmiStation(station, hours);
   if (station.provider === 'smhi') return loadSmhi(station, hours);
+  if (station.provider === 'meteocat') return loadMeteocat(station, hours);
+  if (station.provider === 'portus') return loadPortus(station);
   const url = `https://dati.meteotrentino.it/service.asmx/datiRealtimeUnaStazione?stazione=${station.code}&h=${hours}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Station antwortet nicht (HTTP ${response.status})`);
@@ -74,6 +76,40 @@ async function loadSmhi(station, hours) {
     return new Map((value ?? []).filter((v) => v.date >= since).map((v) => [v.date, +v.value]));
   };
   return combine(...await Promise.all([4, 3, 21].map(series)));
+}
+
+// Meteocat (Katalonien), offene Daten: halbstuendlich, Wind in 10 m in m/s, Zeiten in UTC
+async function loadMeteocat(station, hours) {
+  const since = new Date(Date.now() - hours * 3600000).toISOString().slice(0, 19);
+  const query = `$where=codi_estacio='${station.code}' and codi_variable in('30','31','50') and data_lectura>'${since}'&$limit=5000`;
+  const response = await fetch(`https://analisi.transparenciacatalunya.cat/resource/nzvn-apee.json?${encodeURI(query)}`);
+  if (!response.ok) throw new Error(`Station antwortet nicht (HTTP ${response.status})`);
+  const series = { 30: new Map(), 31: new Map(), 50: new Map() };
+  for (const r of await response.json()) series[r.codi_variable].set(Date.parse(`${r.data_lectura}Z`), +r.valor_lectura);
+  return combine(series[30], series[31], series[50]);
+}
+
+// Seeboje von Puertos del Estado: Schnittstelle der Portus-Seite (nicht dokumentiert, begrenzt die Abrufe).
+// Es kommt nur der letzte Wert.
+async function loadPortus(station) {
+  const response = await fetch(`https://portus.puertos.es/portussvr/api/lastData/station/${station.code}?locale=es`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '["WIND"]' });
+  if (!response.ok) throw new Error(`Boje antwortet nicht (HTTP ${response.status})`);
+  const { fecha, datos } = await response.json();
+  const value = (name) => { const d = datos.find((x) => x.nombreColumna === name || x.paramEseoo === name); return d && !d.averia ? d.valor / d.factor : null; };
+  const speed = value('WindSpeed'), dir = value('WindDir');
+  if (speed === null || dir === null) return [];
+  return [{ time: new Date(`${fecha.slice(0, 19).replace(' ', 'T')}Z`), speed: speed * KN, gust: null, dir }];
+}
+
+// Weitere Messstellen eines Reviers: je eine Zeile mit dem letzten Wert; faellt eine aus, bleibt der Rest stehen
+export async function extraLines(stations, zone) {
+  const lines = await Promise.all(stations.map(async (s) => {
+    const rows = await loadStation(s, 6).catch(() => null);
+    const text = rows ? stationLine(s, rows, zone) : `Station ${s.name} zurzeit nicht erreichbar.`;
+    return `<div class="extra">${text}<br><small>${s.where}, <a href="${s.url}" target="_blank" rel="noopener">${s.credit}</a></small></div>`;
+  }));
+  return lines.join('');
 }
 
 // Was hat sich in der letzten Stunde getan? Mittel der letzten 20 Minuten gegen die Zeit rund eine Stunde davor
