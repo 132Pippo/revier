@@ -93,23 +93,28 @@ async function loadMeteocat(station, hours) {
 // Es kommt nur der letzte Wert.
 async function loadPortus(station) {
   const response = await fetch(`https://portus.puertos.es/portussvr/api/lastData/station/${station.code}?locale=es`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '["WIND"]' });
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '["WIND","WAVE","WATER_TEMP"]' });
   if (!response.ok) throw new Error(`Boje antwortet nicht (HTTP ${response.status})`);
   const { fecha, datos } = await response.json();
   const value = (name) => { const d = datos.find((x) => x.nombreColumna === name || x.paramEseoo === name); return d && !d.averia ? d.valor / d.factor : null; };
   const speed = value('WindSpeed'), dir = value('WindDir');
   if (speed === null || dir === null) return [];
-  return [{ time: new Date(`${fecha.slice(0, 19).replace(' ', 'T')}Z`), speed: speed * KN, gust: null, dir }];
+  const height = value('Hm0');
+  return [{ time: new Date(`${fecha.slice(0, 19).replace(' ', 'T')}Z`), speed: speed * KN, gust: null, dir,
+    wave: height === null ? null : { height, period: value('Tp'), dir: value('MeanDir') }, water: value('WaterTemp') }];
 }
 
-// Weitere Messstellen eines Reviers: je eine Zeile mit dem letzten Wert; faellt eine aus, bleibt der Rest stehen
-export async function extraLines(stations, zone) {
-  const lines = await Promise.all(stations.map(async (s) => {
-    const rows = await loadStation(s, 6).catch(() => null);
+// Weitere Messstellen eines Reviers: letzter Wert, bei Landstationen auf Wunsch (hours) mit Stundentabelle.
+// Faellt eine aus, bleibt der Rest stehen.
+export async function extraLines(stations, zone, hours = 6) {
+  const all = await Promise.all(stations.map((s) => loadStation(s, hours).catch(() => null)));
+  const html = stations.map((s, i) => {
+    const rows = all[i];
     const text = rows ? stationLine(s, rows, zone) : `Station ${s.name} zurzeit nicht erreichbar.`;
-    return `<div class="extra">${text}<br><small>${s.where}, <a href="${s.url}" target="_blank" rel="noopener">${s.credit}</a></small></div>`;
-  }));
-  return lines.join('');
+    const table = hours > 24 && rows && s.provider !== 'portus' ? `<div class="verlauf">${stationTable(rows, zone)}</div>` : '';
+    return `<div class="extra">${text}<br><small>${s.where}, <a href="${s.url}" target="_blank" rel="noopener">${s.credit}</a></small>${table}</div>`;
+  }).join('');
+  return { html, rows: all };
 }
 
 // Was hat sich in der letzten Stunde getan? Mittel der letzten 20 Minuten gegen die Zeit rund eine Stunde davor
@@ -133,13 +138,29 @@ export function stationTrend(rows) {
 
 const clockFor = (zone) => new Intl.DateTimeFormat('de-DE', { timeZone: zone, weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
+const decimal = (v) => v.toFixed(1).replace('.', ',');
+// Nur die Boje misst auch Welle und Wasser
+function seaText({ wave, water }) {
+  const sea = wave ? `, Welle <b>${decimal(wave.height)} m</b>${wave.period === null ? '' : ` alle ${Math.round(wave.period)} s`}${wave.dir === null ? '' : ` aus ${compass(wave.dir)}`}` : '';
+  return sea + (water == null ? '' : `, Wasser ${decimal(water)} °C`);
+}
+
+// Kurzfassung der Boje fuer die Kopfzeile der Wetterseite; aelter als 3 Stunden: nichts
+export function buoyHead(rows, zone) {
+  const last = rows?.at(-1);
+  if (!last || Date.now() - last.time > 3 * 3600000) return '';
+  const at = new Intl.DateTimeFormat('de-DE', { timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(last.time);
+  return `Boje ${at}: <b>${Math.round(last.speed)} kn ${compass(last.dir)}</b>${last.wave ? `, Welle ${decimal(last.wave.height)} m` : ''}`;
+}
+
 // Ein Satz zum letzten Wert; sagt deutlich, wenn er alt ist
 export function stationLine(station, rows, zone) {
   const last = rows.at(-1);
   if (!last) return `Station ${station.name}: zurzeit keine Windwerte.`;
   const age = (Date.now() - last.time) / 3600000;
   return `Gemessen in ${station.name}, ${clockFor(zone).format(last.time)} Uhr${age > 2 ? ` (<b>vor ${Math.round(age)} Stunden</b>)` : ''}: `
-    + `<b>${Math.round(last.speed)} kn aus ${compass(last.dir)} (${Math.round(last.dir)}°)</b>${last.gust === null ? '' : `, Böen ${Math.round(last.gust)}`}`;
+    + `<b>${Math.round(last.speed)} kn aus ${compass(last.dir)} (${Math.round(last.dir)}°)</b>${last.gust === null ? '' : `, Böen ${Math.round(last.gust)}`}`
+    + seaText(last);
 }
 
 // Je Stunde ein Wert: Wind im Mittel, staerkste Boee, Richtung als Mittel der Vektoren

@@ -3,7 +3,7 @@ import { loadRadar, loadForecast } from './icatmar.js';
 import { WIND, blend } from './windfarben.js';
 import { weather, onResume } from './wetter.js';
 import { modelBoxes } from './modellinfo.js';
-import { loadStation, stationLine, stationTable, stationTrend, hourly, extraLines } from './station.js';
+import { loadStation, stationLine, stationTable, stationTrend, hourly, extraLines, buoyHead } from './station.js';
 import { initRevierwahl } from './revierwahl.js';
 import { loadDmi } from './dmi.js';
 import { keepOffline } from './offline.js';
@@ -411,6 +411,9 @@ async function loadYearNote() {
     <small>Station ${note.station} an Land, auf dem Wasser kann es anders sein. Verglichen mit den ersten Stunden jedes Modelllaufs; für Tage im Voraus ist die Abweichung größer.</small></div>`;
 }
 
+// Verlaufstabellen ans rechte Ende schieben (neueste Werte)
+const newestFirst = (box) => box.querySelectorAll('#stationTable, .verlauf').forEach((t) => { t.scrollLeft = t.scrollWidth; });
+
 // Messwerte der Station: letzter Wert, Verlauf zum Aufklappen
 async function showStation() {
   const box = $('station');
@@ -427,13 +430,20 @@ async function showStation() {
     const note = await yearNote;
     box.innerHTML = `<details><summary>${note ? 'Messverlauf und Modelle im Jahresvergleich' : site.station_extra ? 'Gemessen: Verlauf und weitere Messstellen' : 'Verlauf (gemessen, 7 Tage)'}</summary>
         ${note}
-        <div class="extras"></div>
+        ${site.station_extra ? `<b>${site.station.name}</b>` : ''}
         <div id="stationTable">${stationTable(rows, site.timezone)}</div>
         <small>Stundenwerte, neueste rechts; für ältere nach rechts wischen. ${site.station.where ?? 'Station am Ufer'}: <a href="${site.station.url}">${site.station.credit}</a>.</small>
+        <div class="extras"></div>
       </details>`;
-    if (site.station_extra) extraLines(site.station_extra, site.timezone).then((html) => { box.querySelector('.extras').innerHTML = html; });
+    if (site.station_extra) extraLines(site.station_extra, site.timezone, 168).then(({ html, rows: more }) => {
+      const extras = box.querySelector('.extras');
+      extras.innerHTML = html;
+      newestFirst(box);
+      const buoy = buoyHead(more[site.station_extra.findIndex((s) => s.provider === 'portus')], site.timezone);
+      if (buoy) { latest = latest ? `${latest}</span><span>${buoy}` : buoy; headline(); }
+    });
     // beim Aufklappen die neuesten Werte zeigen
-    box.querySelector('details').ontoggle = () => { $('stationTable').scrollLeft = $('stationTable').scrollWidth; };
+    box.querySelector('details').ontoggle = () => newestFirst(box);
   } catch (e) {
     console.warn(e);
     box.textContent = `Station ${site.station.name} zurzeit nicht erreichbar.`;
